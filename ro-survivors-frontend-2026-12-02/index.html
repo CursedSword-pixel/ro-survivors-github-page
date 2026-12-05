@@ -74,7 +74,12 @@ window.__wrapFail = (g) => (m) => g.fail(window.__lastErr ? "ERR: " + window.__l
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="module" crossorigin src="./build/main-v37.js"></script>
+    <script type="module">
+    window._setDiag?.("[0.5] Importing main-v38...");
+    import("./build/main-v38.js")
+      .then(() => window._setDiag?.("[1.5] Import OK"))
+      .catch(e => window._setDiag?.("IMPORT FAIL: " + (e?.stack || e?.message || e)));
+  </script>
     <link rel="modulepreload" crossorigin href="./build/soul_linker-v15.js">
     <link rel="modulepreload" crossorigin href="./build/CanvasPool-bLqDWbUq.js">
     <link rel="modulepreload" crossorigin href="./build/TextStyle-CK9MK7vO.js">
