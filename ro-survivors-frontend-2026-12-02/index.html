@@ -62,7 +62,7 @@ window.__wrapFail = (g) => (m) => g.fail(window.__lastErr ? "ERR: " + window.__l
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="module" crossorigin src="./build/main-v35.js"></script>
+    <script type="module" crossorigin src="./build/main-v36.js"></script>
     <link rel="modulepreload" crossorigin href="./build/soul_linker-v15.js">
     <link rel="modulepreload" crossorigin href="./build/CanvasPool-bLqDWbUq.js">
     <link rel="modulepreload" crossorigin href="./build/TextStyle-CK9MK7vO.js">
@@ -873,113 +873,34 @@ window.__wrapFail = (g) => (m) => g.fail(window.__lastErr ? "ERR: " + window.__l
     <div id="loading" class="overlay hidden"><div class="loading-ring"></div><div class="loading-text">Cargando assets de Ragnarok…</div></div>
 
     <!--/email_off-->
-  <div style="position:fixed;bottom:4px;right:6px;z-index:99999;font-size:10px;color:rgba(255,255,255,0.65);background:rgba(0,0,0,0.45);padding:2px 6px;border-radius:4px;pointer-events:none;">MOD v2.1 二轉全開+滿掉寶</div><script>
-window.addEventListener("DOMContentLoaded", () => {
-  if (document.getElementById("ro-save-panel")) return;
-  const wrap = document.createElement("div");
-  wrap.id = "ro-save-panel";
-  wrap.style.cssText = "position:fixed;right:10px;top:10px;z-index:99999;display:flex;gap:6px;opacity:0.85;";
-  const btnStyle = "background:#1e293b;color:#f8fafc;border:1px solid #64748b;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.4);";
   
-  const btnExport = document.createElement("button");
-  btnExport.textContent = "💾 匯出存檔";
-  btnExport.style.cssText = btnStyle;
-  btnExport.onclick = async () => {
-    try {
-      const data = { ls: {}, idb: {} };
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        data.ls[k] = localStorage.getItem(k);
-      }
-      if (indexedDB.databases) {
-        const dbs = await indexedDB.databases();
-        for (const info of dbs) {
-          if (!info.name) continue;
-          data.idb[info.name] = await new Promise((res) => {
-            const req = indexedDB.open(info.name);
-            req.onsuccess = () => {
-              const db = req.result;
-              const stores = Array.from(db.objectStoreNames);
-              if (!stores.length) return res({});
-              const tx = db.transaction(stores, "readonly");
-              const out = {};
-              stores.forEach(st => {
-                out[st] = [];
-                tx.objectStore(st).openCursor().onsuccess = e => {
-                  const c = e.target.result;
-                  if (c) { out[st].push({ k: c.key, v: c.value }); c.continue(); }
-                };
-              });
-              tx.oncomplete = () => res(out);
-            };
-            req.onerror = () => res({});
-          });
-        }
-      }
-      const jsonStr = JSON.stringify(data);
-      const blob = new Blob([jsonStr], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "ro-survivors-save-" + new Date().toISOString().slice(0,10) + ".json";
-      a.click();
-      if (navigator.clipboard) navigator.clipboard.writeText(jsonStr).catch(()=>{});
-      alert("✅ 存檔已下載為 JSON 檔案，並同步複製到剪貼簿！");
-    } catch (e) { alert("❌ 匯出失敗: " + e.message); }
+<script>
+window.addEventListener("DOMContentLoaded", () => {
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "position:fixed;right:10px;top:10px;z-index:99999;display:flex;gap:6px;";
+  const st = "background:#1e293b;color:#f8fafc;border:1px solid #64748b;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;";
+  const b1 = document.createElement("button"); b1.textContent = "💾 匯出存檔"; b1.style.cssText = st;
+  b1.onclick = () => {
+    const ls = {}; for (let i=0;i<localStorage.length;i++){const k=localStorage.key(i);ls[k]=localStorage.getItem(k);}
+    const s = JSON.stringify({ls,idb:{}});
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([s],{type:"application/json"})); a.download = "ro-save.json"; a.click();
+    alert("✅ 存檔已下載！");
   };
-
-  const btnImport = document.createElement("button");
-  btnImport.textContent = "📂 匯入存檔";
-  btnImport.style.cssText = btnStyle;
-  btnImport.onclick = () => {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = ".json,application/json";
-    input.onchange = e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const data = JSON.parse(reader.result);
-          if (data.ls) {
-            localStorage.clear();
-            Object.entries(data.ls).forEach(([k, v]) => localStorage.setItem(k, v));
-          }
-          if (data.idb) {
-            for (const [dbName, stores] of Object.entries(data.idb)) {
-              await new Promise((res) => {
-                const req = indexedDB.open(dbName);
-                req.onsuccess = () => {
-                  const db = req.result;
-                  const sNames = Object.keys(stores).filter(s => db.objectStoreNames.contains(s));
-                  if (!sNames.length) return res();
-                  const tx = db.transaction(sNames, "readwrite");
-                  sNames.forEach(st => {
-                    const store = tx.objectStore(st);
-                    store.clear();
-                    stores[st].forEach(item => {
-                      try { store.put(item.v, item.k); } catch(_) { store.put(item.v); }
-                    });
-                  });
-                  tx.oncomplete = () => res();
-                };
-                req.onerror = () => res();
-              });
-            }
-          }
-          alert("✅ 存檔匯入成功！按下確定後將自動重新載入遊戲。");
-          location.reload();
-        } catch (err) { alert("❌ 存檔格式錯誤: " + err.message); }
-      };
-      reader.readAsText(file);
+  const b2 = document.createElement("button"); b2.textContent = "📂 匯入存檔"; b2.style.cssText = st;
+  b2.onclick = () => {
+    const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json";
+    inp.onchange = e => {
+      const r = new FileReader();
+      r.onload = () => { const d = JSON.parse(r.result); if(d.ls){localStorage.clear();Object.entries(d.ls).forEach(([k,v])=>localStorage.setItem(k,v));} location.reload(); };
+      r.readAsText(e.target.files[0]);
     };
-    input.click();
+    inp.click();
   };
-
-  wrap.appendChild(btnExport);
-  wrap.appendChild(btnImport);
-  document.body.appendChild(wrap);
+  wrap.append(b1, b2); document.body.appendChild(wrap);
+  setInterval(() => {
+    const t = document.body.innerText || "";
+    wrap.style.display = (t.includes("吉芬在等著你")||t.includes("Geffen te espera")||t.includes("Geffen awaits")) ? "flex" : "none";
+  }, 300);
 });
 </script>
-</body>
-</html>
+</body></html>
