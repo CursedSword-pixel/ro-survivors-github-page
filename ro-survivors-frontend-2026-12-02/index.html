@@ -1,35 +1,7 @@
 <!doctype html>
 <html lang="en" translate="no" data-game-mode="standalone">
   <head>
-<script>
-window.__lastErr = "";
-const _origErr = console.error;
-console.error = function(...args) {
-  _origErr.apply(console, args);
-  const e = args.find(x => x instanceof Error) || args[0];
-  if (e) {
-    const msg = e.message || String(e);
-    const loc = ((e.stack || "").match(/[a-zA-Z0-9_-]+\.js:\d+:\d+/g) || []).slice(0, 3).join(" <- ");
-    window.__lastErr = msg + (loc ? " @ " + loc : "");
-  }
-};
-window.__wrapFail = (g) => (m) => g.fail(window.__lastErr ? "ERR: " + window.__lastErr : m);
-</script><script>window.addEventListener("error",e=>setTimeout(()=>{for(const b of document.querySelectorAll("button"))if(b.textContent.includes("Cargando"))b.textContent="ERR:"+e.message},500));window.addEventListener("unhandledrejection",e=>setTimeout(()=>{for(const b of document.querySelectorAll("button"))if(b.textContent.includes("Cargando"))b.textContent="REJ:"+(e.reason?.message||e.reason)},500));</script><script>
-(async function(){
-  if('serviceWorker' in navigator){
-    const regs = await navigator.serviceWorker.getRegistrations();
-    for(let r of regs){ await r.unregister(); }
-  }
-  if('caches' in window){
-    const keys = await caches.keys();
-    for(let k of keys){ await caches.delete(k); }
-  }
-  if(!sessionStorage.getItem('reloaded_v21')){
-    sessionStorage.setItem('reloaded_v21', '1');
-    location.reload(true);
-  }
-})();
-</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));</script>
     <meta charset="UTF-8" />
     <!-- el juego trae su propio inglés: el traductor del navegador rompía textos («+1 VIT» salía como «+1 years») -->
     <meta name="google" content="notranslate" />
@@ -62,8 +34,8 @@ window.__wrapFail = (g) => (m) => g.fail(window.__lastErr ? "ERR: " + window.__l
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="module" crossorigin src="./build/main-v29.js"></script>
-    <link rel="modulepreload" crossorigin href="./build/soul_linker-v15.js">
+    <script type="module" crossorigin src="./build/main-v30.js"></script>
+    <link rel="modulepreload" crossorigin href="./build/soul_linker-JI7_ZzFw.js">
     <link rel="modulepreload" crossorigin href="./build/CanvasPool-bLqDWbUq.js">
     <link rel="modulepreload" crossorigin href="./build/TextStyle-CK9MK7vO.js">
     <link rel="modulepreload" crossorigin href="./build/getPo2TextureFromSource-BiHw05bk.js">
@@ -873,11 +845,12 @@ window.__wrapFail = (g) => (m) => g.fail(window.__lastErr ? "ERR: " + window.__l
     <div id="loading" class="overlay hidden"><div class="loading-ring"></div><div class="loading-text">Cargando assets de Ragnarok…</div></div>
 
     <!--/email_off-->
-  <div style="position:fixed;bottom:4px;right:6px;z-index:99999;font-size:10px;color:rgba(255,255,255,0.65);background:rgba(0,0,0,0.45);padding:2px 6px;border-radius:4px;pointer-events:none;">MOD v2.1 二轉全開+滿掉寶</div><script>
+  <script>
 window.addEventListener("DOMContentLoaded", () => {
+  if (document.getElementById("ro-save-panel")) return;
   const wrap = document.createElement("div");
   wrap.id = "ro-save-panel";
-  wrap.style.cssText = "position:fixed;right:10px;top:10px;z-index:99999;display:flex;gap:6px;";
+  wrap.style.cssText = "position:fixed;right:10px;bottom:34px;z-index:99999;display:flex;gap:6px;opacity:0.9;";
   const btnStyle = "background:#1e293b;color:#f8fafc;border:1px solid #64748b;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.4);";
 
   const btnExport = document.createElement("button");
@@ -885,7 +858,10 @@ window.addEventListener("DOMContentLoaded", () => {
   btnExport.style.cssText = btnStyle;
   btnExport.onclick = () => {
     const ls = {};
-    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); ls[k] = localStorage.getItem(k); }
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      ls[k] = localStorage.getItem(k);
+    }
     const jsonStr = JSON.stringify({ ls, idb: {} });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([jsonStr], { type: "application/json" }));
@@ -909,7 +885,10 @@ window.addEventListener("DOMContentLoaded", () => {
       reader.onload = () => {
         try {
           const data = JSON.parse(reader.result);
-          if (data.ls) { localStorage.clear(); Object.entries(data.ls).forEach(([k, v]) => localStorage.setItem(k, v)); }
+          if (data.ls) {
+            localStorage.clear();
+            Object.entries(data.ls).forEach(([k, v]) => localStorage.setItem(k, v));
+          }
           alert("✅ 存檔匯入成功！按下確定後將自動重新載入遊戲。");
           location.reload();
         } catch (err) { alert("❌ 存檔格式錯誤: " + err.message); }
@@ -927,19 +906,13 @@ window.addEventListener("DOMContentLoaded", () => {
     const txt = document.body.innerText || "";
     const onSplash = txt.includes("吉芬在等著你") || txt.includes("Geffen te espera") || txt.includes("Geffen awaits");
     wrap.style.display = onSplash ? "flex" : "none";
+    document.querySelectorAll("div,span").forEach(el => {
+      if (el.children.length === 0 && el.textContent && el.textContent.includes("MOD v2.1")) {
+        el.style.display = onSplash ? "" : "none";
+      }
+    });
   }, 300);
 });
-</script>
-<script>
-setInterval(() => {
-  const txt = document.body.innerText || "";
-  const onSplash = txt.includes("吉芬在等著你") || txt.includes("Geffen te espera") || txt.includes("Geffen awaits");
-  document.querySelectorAll("div,span").forEach(el => {
-    if (el.children.length === 0 && el.textContent && el.textContent.includes("MOD v2.1")) {
-      el.style.display = onSplash ? "" : "none";
-    }
-  });
-}, 300);
 </script>
 </body>
 </html>
