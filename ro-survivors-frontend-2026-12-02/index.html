@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" translate="no" data-game-mode="standalone">
-  <head><script>
+  <head><script>window.addEventListener("error",e=>setTimeout(()=>{for(const b of document.querySelectorAll("button"))if(b.textContent.includes("Cargando"))b.textContent="ERR:"+e.message},500));window.addEventListener("unhandledrejection",e=>setTimeout(()=>{for(const b of document.querySelectorAll("button"))if(b.textContent.includes("Cargando"))b.textContent="REJ:"+(e.reason?.message||e.reason)},500));</script><script>
 (async function(){
   if('serviceWorker' in navigator){
     const regs = await navigator.serviceWorker.getRegistrations();
