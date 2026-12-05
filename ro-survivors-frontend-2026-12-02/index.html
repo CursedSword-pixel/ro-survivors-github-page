@@ -6,45 +6,20 @@ window.addEventListener("DOMContentLoaded", () => {
   if (document.getElementById("ro-save-panel")) return;
   const wrap = document.createElement("div");
   wrap.id = "ro-save-panel";
-  wrap.style.cssText = "position:fixed;right:10px;bottom:34px;z-index:99999;display:flex;gap:6px;opacity:0.9;transition:opacity 0.2s;";
+  wrap.style.cssText = "position:fixed;right:10px;bottom:34px;z-index:99999;display:flex;gap:6px;opacity:0.9;";
   const btnStyle = "background:#1e293b;color:#f8fafc;border:1px solid #64748b;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.4);";
 
   const btnExport = document.createElement("button");
   btnExport.textContent = "💾 匯出存檔";
   btnExport.style.cssText = btnStyle;
-  btnExport.onclick = async () => {
+  btnExport.onclick = () => {
     try {
-      const data = { ls: {}, idb: {} };
+      const ls = {};
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        data.ls[k] = localStorage.getItem(k);
+        ls[k] = localStorage.getItem(k);
       }
-      if (indexedDB.databases) {
-        const dbs = await indexedDB.databases();
-        for (const info of dbs) {
-          if (!info.name) continue;
-          data.idb[info.name] = await new Promise((res) => {
-            const req = indexedDB.open(info.name);
-            req.onsuccess = () => {
-              const db = req.result;
-              const stores = Array.from(db.objectStoreNames);
-              if (!stores.length) return res({});
-              const tx = db.transaction(stores, "readonly");
-              const out = {};
-              stores.forEach(st => {
-                out[st] = [];
-                tx.objectStore(st).openCursor().onsuccess = e => {
-                  const c = e.target.result;
-                  if (c) { out[st].push({ k: c.key, v: c.value }); c.continue(); }
-                };
-              });
-              tx.oncomplete = () => res(out);
-            };
-            req.onerror = () => res({});
-          });
-        }
-      }
-      const jsonStr = JSON.stringify(data);
+      const jsonStr = JSON.stringify({ ls, idb: {} });
       const blob = new Blob([jsonStr], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -66,34 +41,12 @@ window.addEventListener("DOMContentLoaded", () => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = async () => {
+      reader.onload = () => {
         try {
           const data = JSON.parse(reader.result);
           if (data.ls) {
             localStorage.clear();
             Object.entries(data.ls).forEach(([k, v]) => localStorage.setItem(k, v));
-          }
-          if (data.idb) {
-            for (const [dbName, stores] of Object.entries(data.idb)) {
-              await new Promise((res) => {
-                const req = indexedDB.open(dbName);
-                req.onsuccess = () => {
-                  const db = req.result;
-                  const sNames = Object.keys(stores).filter(s => db.objectStoreNames.contains(s));
-                  if (!sNames.length) return res();
-                  const tx = db.transaction(sNames, "readwrite");
-                  sNames.forEach(st => {
-                    const store = tx.objectStore(st);
-                    store.clear();
-                    stores[st].forEach(item => {
-                      try { store.put(item.v, item.k); } catch(_) { store.put(item.v); }
-                    });
-                  });
-                  tx.oncomplete = () => res();
-                };
-                req.onerror = () => res();
-              });
-            }
           }
           alert("✅ 存檔匯入成功！按下確定後將自動重新載入遊戲。");
           location.reload();
@@ -108,16 +61,11 @@ window.addEventListener("DOMContentLoaded", () => {
   wrap.appendChild(btnImport);
   document.body.appendChild(wrap);
 
-  // 自動偵測：只在首頁登入介面顯示版本標籤與匯出入按鈕，進入遊戲後自動隱藏
+  // 安全偵測：只隱藏 #ro-save-panel 自己，絕不動遊戲畫面元素
   setInterval(() => {
-    const hasLoginTitle = document.body.innerText.includes("吉芬在等著你") || document.body.innerText.includes("Geffen te espera");
-    wrap.style.display = hasLoginTitle ? "flex" : "none";
-    document.querySelectorAll("div, span").forEach(el => {
-      if (el.children.length === 0 && el.textContent && el.textContent.includes("MOD v2.1")) {
-        el.style.display = hasLoginTitle ? "" : "none";
-      }
-    });
-  }, 400);
+    const hasStartBtn = Array.from(document.querySelectorAll("button")).some(b => /訪客|Guest|進入|Enter|Jugar/i.test(b.textContent || ""));
+    wrap.style.display = hasStartBtn ? "flex" : "none";
+  }, 500);
 });
 </script>
 </body>
