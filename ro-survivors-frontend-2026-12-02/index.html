@@ -2,6 +2,16 @@
 <html lang="en" translate="no" data-game-mode="standalone">
   <head>
 <script>
+window.addEventListener("error", e => {
+  const b = document.querySelector("button");
+  if (b) b.textContent = "JS ERR: " + (e.message || e.error);
+});
+window.addEventListener("unhandledrejection", e => {
+  const b = document.querySelector("button");
+  if (b) b.textContent = "PROMISE ERR: " + (e.reason?.message || e.reason);
+});
+</script>
+<script>
 const _origFetch = window.fetch;
 window.fetch = function(url, opts = {}) {
   const u = typeof url === "string" ? url : (url?.url || "");
