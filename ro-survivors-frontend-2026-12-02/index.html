@@ -873,5 +873,113 @@ window.__wrapFail = (g) => (m) => g.fail(window.__lastErr ? "ERR: " + window.__l
     <div id="loading" class="overlay hidden"><div class="loading-ring"></div><div class="loading-text">Cargando assets de Ragnarok…</div></div>
 
     <!--/email_off-->
-  <div style="position:fixed;bottom:4px;right:6px;z-index:99999;font-size:10px;color:rgba(255,255,255,0.65);background:rgba(0,0,0,0.45);padding:2px 6px;border-radius:4px;pointer-events:none;">MOD v2.1 二轉全開+滿掉寶</div></body>
+  <div style="position:fixed;bottom:4px;right:6px;z-index:99999;font-size:10px;color:rgba(255,255,255,0.65);background:rgba(0,0,0,0.45);padding:2px 6px;border-radius:4px;pointer-events:none;">MOD v2.1 二轉全開+滿掉寶</div><script>
+window.addEventListener("DOMContentLoaded", () => {
+  if (document.getElementById("ro-save-panel")) return;
+  const wrap = document.createElement("div");
+  wrap.id = "ro-save-panel";
+  wrap.style.cssText = "position:fixed;right:10px;bottom:34px;z-index:99999;display:flex;gap:6px;opacity:0.85;";
+  const btnStyle = "background:#1e293b;color:#f8fafc;border:1px solid #64748b;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.4);";
+  
+  const btnExport = document.createElement("button");
+  btnExport.textContent = "💾 匯出存檔";
+  btnExport.style.cssText = btnStyle;
+  btnExport.onclick = async () => {
+    try {
+      const data = { ls: {}, idb: {} };
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        data.ls[k] = localStorage.getItem(k);
+      }
+      if (indexedDB.databases) {
+        const dbs = await indexedDB.databases();
+        for (const info of dbs) {
+          if (!info.name) continue;
+          data.idb[info.name] = await new Promise((res) => {
+            const req = indexedDB.open(info.name);
+            req.onsuccess = () => {
+              const db = req.result;
+              const stores = Array.from(db.objectStoreNames);
+              if (!stores.length) return res({});
+              const tx = db.transaction(stores, "readonly");
+              const out = {};
+              stores.forEach(st => {
+                out[st] = [];
+                tx.objectStore(st).openCursor().onsuccess = e => {
+                  const c = e.target.result;
+                  if (c) { out[st].push({ k: c.key, v: c.value }); c.continue(); }
+                };
+              });
+              tx.oncomplete = () => res(out);
+            };
+            req.onerror = () => res({});
+          });
+        }
+      }
+      const jsonStr = JSON.stringify(data);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "ro-survivors-save-" + new Date().toISOString().slice(0,10) + ".json";
+      a.click();
+      if (navigator.clipboard) navigator.clipboard.writeText(jsonStr).catch(()=>{});
+      alert("✅ 存檔已下載為 JSON 檔案，並同步複製到剪貼簿！");
+    } catch (e) { alert("❌ 匯出失敗: " + e.message); }
+  };
+
+  const btnImport = document.createElement("button");
+  btnImport.textContent = "📂 匯入存檔";
+  btnImport.style.cssText = btnStyle;
+  btnImport.onclick = () => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".json,application/json";
+    input.onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data.ls) {
+            localStorage.clear();
+            Object.entries(data.ls).forEach(([k, v]) => localStorage.setItem(k, v));
+          }
+          if (data.idb) {
+            for (const [dbName, stores] of Object.entries(data.idb)) {
+              await new Promise((res) => {
+                const req = indexedDB.open(dbName);
+                req.onsuccess = () => {
+                  const db = req.result;
+                  const sNames = Object.keys(stores).filter(s => db.objectStoreNames.contains(s));
+                  if (!sNames.length) return res();
+                  const tx = db.transaction(sNames, "readwrite");
+                  sNames.forEach(st => {
+                    const store = tx.objectStore(st);
+                    store.clear();
+                    stores[st].forEach(item => {
+                      try { store.put(item.v, item.k); } catch(_) { store.put(item.v); }
+                    });
+                  });
+                  tx.oncomplete = () => res();
+                };
+                req.onerror = () => res();
+              });
+            }
+          }
+          alert("✅ 存檔匯入成功！按下確定後將自動重新載入遊戲。");
+          location.reload();
+        } catch (err) { alert("❌ 存檔格式錯誤: " + err.message); }
+      };
+      reader.readAsText(file);
+    };
+    input.click();
+  };
+
+  wrap.appendChild(btnExport);
+  wrap.appendChild(btnImport);
+  document.body.appendChild(wrap);
+});
+</script>
+</body>
 </html>
