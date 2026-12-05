@@ -63,7 +63,7 @@ window.__wrapFail = (g) => (m) => g.fail(window.__lastErr ? "ERR: " + window.__l
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="module" crossorigin src="./build/main-v29.js"></script>
-    <link rel="modulepreload" crossorigin href="./build/soul_linker-JI7_ZzFw.js?v=210">
+    <link rel="modulepreload" crossorigin href="./build/soul_linker-v15.js">
     <link rel="modulepreload" crossorigin href="./build/CanvasPool-bLqDWbUq.js">
     <link rel="modulepreload" crossorigin href="./build/TextStyle-CK9MK7vO.js">
     <link rel="modulepreload" crossorigin href="./build/getPo2TextureFromSource-BiHw05bk.js">
@@ -929,6 +929,17 @@ window.addEventListener("DOMContentLoaded", () => {
     wrap.style.display = onSplash ? "flex" : "none";
   }, 300);
 });
+</script>
+<script>
+setInterval(() => {
+  const txt = document.body.innerText || "";
+  const onSplash = txt.includes("吉芬在等著你") || txt.includes("Geffen te espera") || txt.includes("Geffen awaits");
+  document.querySelectorAll("div,span").forEach(el => {
+    if (el.children.length === 0 && el.textContent && el.textContent.includes("MOD v2.1")) {
+      el.style.display = onSplash ? "" : "none";
+    }
+  });
+}, 300);
 </script>
 </body>
 </html>
