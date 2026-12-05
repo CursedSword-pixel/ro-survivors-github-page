@@ -1,6 +1,21 @@
 <!doctype html>
 <html lang="en" translate="no" data-game-mode="standalone">
-  <head>
+  <head><script>
+(async function(){
+  if('serviceWorker' in navigator){
+    const regs = await navigator.serviceWorker.getRegistrations();
+    for(let r of regs){ await r.unregister(); }
+  }
+  if('caches' in window){
+    const keys = await caches.keys();
+    for(let k of keys){ await caches.delete(k); }
+  }
+  if(!sessionStorage.getItem('reloaded_v21')){
+    sessionStorage.setItem('reloaded_v21', '1');
+    location.reload(true);
+  }
+})();
+</script>
     <meta charset="UTF-8" />
     <!-- el juego trae su propio inglés: el traductor del navegador rompía textos («+1 VIT» salía como «+1 years») -->
     <meta name="google" content="notranslate" />
@@ -33,8 +48,8 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="module" crossorigin src="./build/main-B5fPZH1M.js?v=2026"></script>
-    <link rel="modulepreload" crossorigin href="./build/soul_linker-JI7_ZzFw.js?v=2026">
+    <script type="module" crossorigin src="./build/main-B5fPZH1M.js?v=210"></script>
+    <link rel="modulepreload" crossorigin href="./build/soul_linker-JI7_ZzFw.js?v=210">
     <link rel="modulepreload" crossorigin href="./build/CanvasPool-bLqDWbUq.js">
     <link rel="modulepreload" crossorigin href="./build/TextStyle-CK9MK7vO.js">
     <link rel="modulepreload" crossorigin href="./build/getPo2TextureFromSource-BiHw05bk.js">
@@ -844,5 +859,5 @@
     <div id="loading" class="overlay hidden"><div class="loading-ring"></div><div class="loading-text">Cargando assets de Ragnarok…</div></div>
 
     <!--/email_off-->
-  <div style="position:fixed;bottom:4px;right:6px;z-index:99999;font-size:10px;color:rgba(255,255,255,0.65);background:rgba(0,0,0,0.45);padding:2px 6px;border-radius:4px;pointer-events:none;">MOD v2.0 二轉解鎖版</div></body>
+  <div style="position:fixed;bottom:4px;right:6px;z-index:99999;font-size:10px;color:rgba(255,255,255,0.65);background:rgba(0,0,0,0.45);padding:2px 6px;border-radius:4px;pointer-events:none;">MOD v2.1 二轉全開+滿掉寶</div></body>
 </html>
