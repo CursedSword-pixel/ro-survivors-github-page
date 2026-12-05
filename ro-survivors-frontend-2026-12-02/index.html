@@ -33,7 +33,7 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="module" crossorigin src="./build/main-v19.js"></script>
+    <script type="module" crossorigin src="./build/main-v20.js"></script>
     <link rel="modulepreload" crossorigin href="./build/soul_linker-JI7_ZzFw.js">
     <link rel="modulepreload" crossorigin href="./build/CanvasPool-bLqDWbUq.js">
     <link rel="modulepreload" crossorigin href="./build/TextStyle-CK9MK7vO.js">
@@ -894,9 +894,11 @@ window.addEventListener("DOMContentLoaded", () => {
   wrap.appendChild(btnImport);
   document.body.appendChild(wrap);
 
+  // 精準偵測：只有在首頁登入畫面顯示存檔按鈕，一旦進入城鎮或戰鬥關卡立刻隱藏
   setInterval(() => {
-    const inGame = !!document.getElementById("speed-label") || (document.querySelectorAll("canvas").length > 0 && !document.querySelector("input"));
-    wrap.style.display = inGame ? "none" : "flex";
+    const txt = document.body.innerText || "";
+    const onSplash = txt.includes("吉芬在等著你") || txt.includes("Geffen te espera") || txt.includes("Geffen awaits");
+    wrap.style.display = onSplash ? "flex" : "none";
   }, 300);
 });
 </script>
