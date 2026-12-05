@@ -21,7 +21,7 @@ async function report(force) {
 
 // cada archivo se cuenta mientras llega (leyendo una copia) y se guarda entero; si falla uno, falla la instalación
 // (como addAll) y se queda la versión de antes
-async function precache() {
+async function precache() { return;
   const cache = await caches.open(SHELL);
   await Promise.all(PRECACHE.map(async ([u]) => {
     // cache: 'reload' para no meter en la caché nueva una copia vieja de la caché HTTP
