@@ -2,6 +2,18 @@
 <html lang="en" translate="no" data-game-mode="standalone">
   <head>
 <script>
+(function(){
+  const bar = document.createElement("div");
+  bar.id = "diag-bar";
+  bar.style.cssText = "position:fixed;left:0;top:0;right:0;z-index:2147483647;background:#fef08a;color:#000;font-size:12px;padding:4px 8px;font-family:monospace;word-break:break-all;";
+  bar.textContent = "[0] HTML Loaded";
+  document.addEventListener("DOMContentLoaded", () => document.body.appendChild(bar));
+  window._setDiag = t => { bar.textContent = t; if (!document.body.contains(bar) && document.body) document.body.appendChild(bar); };
+  window.addEventListener("error", e => window._setDiag("ERR: " + (e.message || e.filename)));
+  window.addEventListener("unhandledrejection", e => window._setDiag("REJ: " + (e.reason?.message || e.reason)));
+})();
+</script>
+<script>
 window.__lastErr = "";
 const _origErr = console.error;
 console.error = function(...args) {
@@ -62,7 +74,7 @@ window.__wrapFail = (g) => (m) => g.fail(window.__lastErr ? "ERR: " + window.__l
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="module" crossorigin src="./build/main-v36.js"></script>
+    <script type="module" crossorigin src="./build/main-v37.js"></script>
     <link rel="modulepreload" crossorigin href="./build/soul_linker-v15.js">
     <link rel="modulepreload" crossorigin href="./build/CanvasPool-bLqDWbUq.js">
     <link rel="modulepreload" crossorigin href="./build/TextStyle-CK9MK7vO.js">
