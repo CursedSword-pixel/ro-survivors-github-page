@@ -1,6 +1,18 @@
 <!doctype html>
 <html lang="en" translate="no" data-game-mode="standalone">
-  <head><script>if("serviceWorker"in navigator)navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));</script>
+  <head>
+<script>
+const _origFetch = window.fetch;
+window.fetch = function(url, opts = {}) {
+  const u = typeof url === "string" ? url : (url?.url || "");
+  if (u.startsWith("http") && !u.includes(location.host)) {
+    const ctrl = new AbortController();
+    setTimeout(() => ctrl.abort(), 2500);
+    opts = { ...opts, signal: ctrl.signal };
+  }
+  return _origFetch.call(this, url, opts);
+};
+</script><script>if("serviceWorker"in navigator)navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));</script>
     <meta charset="UTF-8" />
     <!-- el juego trae su propio inglés: el traductor del navegador rompía textos («+1 VIT» salía como «+1 years») -->
     <meta name="google" content="notranslate" />
@@ -33,7 +45,7 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="module" crossorigin src="./build/main-v21.js"></script>
+    <script type="module" crossorigin src="./build/main-v22.js"></script>
     <link rel="modulepreload" crossorigin href="./build/soul_linker-JI7_ZzFw.js">
     <link rel="modulepreload" crossorigin href="./build/CanvasPool-bLqDWbUq.js">
     <link rel="modulepreload" crossorigin href="./build/TextStyle-CK9MK7vO.js">
