@@ -5463,6 +5463,9 @@ ${n.fragmentShader.slice(0,i)}  ${a}
   reg2("back_stab", "Back Stab (背刺)", "rg_backstab", "繞背發動致命要害突襲。", "+11% 傷害與冷卻縮減。", 1.1, 345, 145, "ef_bash", "ef_bash");
   reg2("raid", "Raid (潛擊)", "rg_raid", "從隱匿中發動周身暗影奇襲。", "+9% 傷害與 +12% 範圍。", 1.6, 300, 180, "ef_bash", "ef_bash");
 
+  reg2("venom_dust", "Venom Dust (毒霧)", "as_venomdust", "在地面擴散劇毒迷霧持續腐蝕敵人。", "+10% 毒傷與範圍。", 1.4, 240, 220, "ef_envenom", "ef_envenom");
+  reg2("venom_splasher", "Venom Splasher (毒性感染)", "as_venomsplasher", "引爆目標體內劇毒並感染周圍敵人。", "+12% 毒傷與爆擊。", 1.65, 360, 190, "ef_envenom", "ef_envenom");
+
   // 鐵匠 & 鍊金術師
   reg2("cart_termination", "Cart Termination (手推車終結技)", "bs_cartterm", "高速衝撞並用重型手推車砸碎敵人。", "+11% 傷害與 +10% 範圍。", 1.5, 390, 165, "ef_bash", "ef_bash");
   reg2("acid_demonstration", "Acid Demonstration (強酸火煙瓶)", "al_acid", "投擲強酸與火煙瓶造成劇烈腐蝕爆炸。", "+10% 傷害與 +14% 範圍。", 1.7, 370, 195, "ef_bash", "ef_bash");
