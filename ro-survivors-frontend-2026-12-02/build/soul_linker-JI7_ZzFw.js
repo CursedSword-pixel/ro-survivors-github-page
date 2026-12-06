@@ -5466,6 +5466,9 @@ ${n.fragmentShader.slice(0,i)}  ${a}
   reg2("venom_dust", "Venom Dust (毒霧)", "as_venomdust", "在地面擴散劇毒迷霧持續腐蝕敵人。", "+10% 毒傷與範圍。", 1.4, 240, 220, "ef_envenom", "ef_envenom");
   reg2("venom_splasher", "Venom Splasher (毒性感染)", "as_venomsplasher", "引爆目標體內劇毒並感染周圍敵人。", "+12% 毒傷與爆擊。", 1.65, 360, 190, "ef_envenom", "ef_envenom");
 
+  reg2("enchant_poison", "Enchant Poison (塗毒)", "as_enchantpoison", "為武器塗抹劇毒，攻擊附帶猛烈毒屬性與中毒。", "+10% 毒傷與中毒機率。", 1.25, 220, 180, "ef_envenom", "ef_envenom");
+  reg2("venom_splasher", "Venom Splasher (病毒擴散)", "as_venomsplasher", "引爆目標體內毒素並向周圍敵人擴散劇毒。", "+12% 毒傷與擴散範圍。", 1.6, 350, 210, "ef_envenom", "ef_envenom");
+
   // 鐵匠 & 鍊金術師
   reg2("cart_termination", "Cart Termination (手推車終結技)", "bs_cartterm", "高速衝撞並用重型手推車砸碎敵人。", "+11% 傷害與 +10% 範圍。", 1.5, 390, 165, "ef_bash", "ef_bash");
   reg2("acid_demonstration", "Acid Demonstration (強酸火煙瓶)", "al_acid", "投擲強酸與火煙瓶造成劇烈腐蝕爆炸。", "+10% 傷害與 +14% 範圍。", 1.7, 370, 195, "ef_bash", "ef_bash");
